@@ -1,0 +1,12 @@
+node_modules/
+build/
+dist/
+dist-server/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+data/3dfarm-db.json
+uploads/*
+!uploads/.gitkeep

@@ -1,0 +1,236 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Registered customer account and profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 180 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "role": { "type": "string", "enum": ["customer", "admin"] },
+        "addresses": { "type": "array" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["uid", "name", "email", "role"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Privileged admin record verified server-side and in Firestore rules",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 180 },
+        "role": { "type": "string", "enum": ["admin", "super_admin"] },
+        "mustChangePassword": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Product category shown on storefront",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 80 },
+        "slug": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 400 },
+        "image": { "type": "string", "maxLength": 500 },
+        "active": { "type": "boolean" }
+      },
+      "required": ["id", "name", "slug", "active"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "3D-printed product listing with variants and stock",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 140 },
+        "slug": { "type": "string", "maxLength": 160 },
+        "sku": { "type": "string", "maxLength": 64 },
+        "categoryId": { "type": "string", "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "regularPrice": { "type": "number", "minimum": 0 },
+        "sellingPrice": { "type": "number", "minimum": 0 },
+        "stock": { "type": "number", "minimum": 0 },
+        "material": { "type": "string", "maxLength": 120 },
+        "productionTime": { "type": "string", "maxLength": 80 },
+        "colors": { "type": "array" },
+        "sizes": { "type": "array" },
+        "images": { "type": "array" },
+        "featured": { "type": "boolean" },
+        "bestSeller": { "type": "boolean" },
+        "newArrival": { "type": "boolean" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["id", "name", "categoryId", "sellingPrice", "stock", "active"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer purchase order with server-verified totals",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number", "minimum": 0 },
+        "discount": { "type": "number", "minimum": 0 },
+        "shipping": { "type": "number", "minimum": 0 },
+        "total": { "type": "number", "minimum": 0 },
+        "paymentMethod": { "type": "string", "enum": ["razorpay", "cod"] },
+        "paymentStatus": { "type": "string", "enum": ["Pending", "Paid", "Failed", "Refunded"] },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Confirmed", "Processing", "Printing", "Ready to Ship", "Shipped", "Delivered", "Cancelled"]
+        },
+        "trackingNumber": { "type": "string", "maxLength": 120 },
+        "shippingAddress": { "type": "object" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "items", "total", "paymentMethod", "paymentStatus", "status"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Verified payment record (no card numbers or CVV)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "orderId": { "type": "string", "maxLength": 64 },
+        "razorpayOrderId": { "type": "string", "maxLength": 128 },
+        "razorpayPaymentId": { "type": "string", "maxLength": 128 },
+        "amount": { "type": "number", "minimum": 0 },
+        "currency": { "type": "string", "maxLength": 8 },
+        "status": { "type": "string", "enum": ["Pending", "Paid", "Failed", "Refunded"] },
+        "verified": { "type": "boolean" }
+      },
+      "required": ["id", "orderId", "amount", "status", "verified"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Custom 3D product design inquiry and quotation workflow",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "email": { "type": "string", "maxLength": 180 },
+        "productType": { "type": "string", "maxLength": 80 },
+        "productName": { "type": "string", "maxLength": 160 },
+        "dimensions": { "type": "string", "maxLength": 120 },
+        "preferredColor": { "type": "string", "maxLength": 80 },
+        "quantity": { "type": "number", "minimum": 1 },
+        "material": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "referenceImage": { "type": "string", "maxLength": 500 },
+        "pincode": { "type": "string", "maxLength": 16 },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Contacted", "Quotation Sent", "Approved", "In Production", "Completed", "Rejected"]
+        },
+        "quotationAmount": { "type": "number", "minimum": 0 },
+        "internalNotes": { "type": "string", "maxLength": 2000 }
+      },
+      "required": ["id", "customerName", "phone", "productName", "quantity", "status"]
+    },
+    "Offer": {
+      "title": "Offer",
+      "description": "Promotional offers and festival banners",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 140 },
+        "discountType": { "type": "string", "enum": ["percentage", "fixed"] },
+        "discountValue": { "type": "number", "minimum": 0 },
+        "couponCode": { "type": "string", "maxLength": 40 },
+        "minPurchase": { "type": "number", "minimum": 0 },
+        "maxDiscount": { "type": "number", "minimum": 0 },
+        "startDate": { "type": "string" },
+        "expiryDate": { "type": "string" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["id", "title", "discountType", "discountValue", "active"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Checkout discount code rules",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 40 },
+        "discountType": { "type": "string", "enum": ["percentage", "fixed"] },
+        "discountValue": { "type": "number", "minimum": 0 },
+        "active": { "type": "boolean" }
+      },
+      "required": ["code", "discountType", "discountValue", "active"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Verified customer product review",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "productId": { "type": "string", "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "rating": { "type": "number", "minimum": 1, "maximum": 5 },
+        "comment": { "type": "string", "maxLength": 1500 },
+        "verifiedPurchase": { "type": "boolean" }
+      },
+      "required": ["id", "productId", "rating", "comment"]
+    },
+    "Banner": {
+      "title": "Banner",
+      "description": "Homepage hero and promotional banner content",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "headline": { "type": "string", "maxLength": 160 },
+        "subtitle": { "type": "string", "maxLength": 400 },
+        "image": { "type": "string", "maxLength": 500 },
+        "active": { "type": "boolean" }
+      },
+      "required": ["id", "headline", "active"]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "Storewide configuration managed by admin",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string", "maxLength": 120 },
+        "whatsappNumber": { "type": "string", "maxLength": 24 },
+        "email": { "type": "string", "maxLength": 180 },
+        "shippingCharge": { "type": "number", "minimum": 0 },
+        "freeShippingThreshold": { "type": "number", "minimum": 0 },
+        "codEnabled": { "type": "boolean" }
+      },
+      "required": ["storeName", "whatsappNumber", "shippingCharge", "freeShippingThreshold"]
+    },
+    "Wishlist": {
+      "title": "Wishlist",
+      "description": "Per-user saved product IDs",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "productIds": { "type": "array" }
+      },
+      "required": ["userId", "productIds"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "User profiles" },
+    "/admins/{adminId}": { "schema": { "$ref": "#/entities/Admin" }, "description": "Admin role records" },
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Catalog categories" },
+    "/products/{productId}": { "schema": { "$ref": "#/entities/Product" }, "description": "Catalog products" },
+    "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Customer orders" },
+    "/payments/{paymentId}": { "schema": { "$ref": "#/entities/Payment" }, "description": "Verified payments" },
+    "/inquiries/{inquiryId}": { "schema": { "$ref": "#/entities/Inquiry" }, "description": "Custom 3D inquiries" },
+    "/offers/{offerId}": { "schema": { "$ref": "#/entities/Offer" }, "description": "Offers and discounts" },
+    "/coupons/{couponId}": { "schema": { "$ref": "#/entities/Coupon" }, "description": "Coupon codes" },
+    "/reviews/{reviewId}": { "schema": { "$ref": "#/entities/Review" }, "description": "Verified customer reviews" },
+    "/banners/{bannerId}": { "schema": { "$ref": "#/entities/Banner" }, "description": "Homepage banners" },
+    "/settings/{settingId}": { "schema": { "$ref": "#/entities/Settings" }, "description": "Global store settings" },
+    "/wishlists/{userId}": { "schema": { "$ref": "#/entities/Wishlist" }, "description": "Customer wishlists" }
+  }
+}

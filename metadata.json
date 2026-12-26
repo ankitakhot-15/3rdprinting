@@ -1,0 +1,6 @@
+{
+  "name": "3D FARM",
+  "description": "Precision 3D-printed products, custom design inquiries, online checkout, and full store administration by 3D FARM.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
